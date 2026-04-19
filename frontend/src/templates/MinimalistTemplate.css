@@ -1,0 +1,353 @@
+/* ═══════════════════════════════════════════
+   MINIMALIST TEMPLATE - Black & White Clean
+   ═══════════════════════════════════════════ */
+
+.template-minimalist {
+  --accent: #1a1a1a;
+  --bg: #ffffff;
+  --bg-alt: #f7f7f7;
+  --text: #1a1a1a;
+  --text-muted: #888888;
+  --border: #e0e0e0;
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* ── COVER ── */
+.template-minimalist .cover {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.template-minimalist .cover-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+}
+
+.template-minimalist .cover-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.template-minimalist .cover-date {
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 1.5rem;
+  animation: fadeUp 1s ease 0.3s both;
+}
+
+.template-minimalist .cover-line {
+  width: 50px;
+  height: 1px;
+  background: rgba(255,255,255,0.3);
+  margin: 1.5rem auto;
+  animation: fadeUp 1s ease 0.5s both;
+}
+
+.template-minimalist .cover-names {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2.5rem, 10vw, 5rem);
+  font-weight: 300;
+  color: #fff;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  animation: fadeUp 1s ease 0.6s both;
+}
+
+.template-minimalist .cover-and {
+  font-size: 1.5rem;
+  font-weight: 200;
+  color: rgba(255,255,255,0.5);
+  margin: 0.3rem 0;
+  animation: fadeUp 1s ease 0.7s both;
+}
+
+.template-minimalist .cover-guest {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.7);
+  margin-top: 0.5rem;
+  letter-spacing: 0.1em;
+  animation: fadeUp 1s ease 0.9s both;
+}
+
+.template-minimalist .cover-btn {
+  margin-top: 2.5rem;
+  padding: 0.9rem 3rem;
+  background: #fff;
+  border: none;
+  color: #1a1a1a;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  cursor: pointer;
+  transition: all 0.3s;
+  animation: fadeUp 1s ease 1.1s both;
+}
+
+.template-minimalist .cover-btn:hover {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.template-minimalist .cover.exit {
+  opacity: 0;
+  transform: scale(0.98);
+  pointer-events: none;
+}
+
+/* ── MAIN ── */
+.template-minimalist .main-content {
+  opacity: 0;
+  transition: opacity 0.9s ease 0.3s;
+}
+
+.template-minimalist .main-content.in {
+  opacity: 1;
+}
+
+/* ── SECTIONS ── */
+.template-minimalist section {
+  padding: 5rem 2rem;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+/* MINI HEADER */
+.template-minimalist .mini-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.template-minimalist .mini-line {
+  width: 50px;
+  height: 1px;
+  background: var(--border);
+}
+
+.template-minimalist .mini-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.5em;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* ── HERO ── */
+.template-minimalist .hero-section {
+  text-align: center;
+  padding: 6rem 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.template-minimalist .hero-overline {
+  font-size: 0.6rem;
+  letter-spacing: 0.5em;
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+}
+
+.template-minimalist .hero-names {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2.5rem, 10vw, 4.5rem);
+  font-weight: 300;
+  color: var(--text);
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.template-minimalist .hero-and {
+  font-size: 1.5rem;
+  font-weight: 200;
+  color: var(--text-muted);
+  margin: 0.5rem 0;
+}
+
+.template-minimalist .guest-pill {
+  display: inline-block;
+  border: 1px solid var(--border);
+  padding: 0.4rem 1.5rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 1.5rem;
+  letter-spacing: 0.05em;
+}
+
+.template-minimalist .hero-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: 2rem;
+  line-height: 1.8;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ── GALLERY ── */
+.template-minimalist .gallery-section {
+  background: var(--bg);
+}
+
+.template-minimalist .gallery-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+
+.template-minimalist .gallery-item {
+  overflow: hidden;
+  background: var(--bg-alt);
+}
+
+.template-minimalist .gallery-main {
+  grid-column: span 2;
+  aspect-ratio: 16/9;
+}
+
+.template-minimalist .gallery-item:not(.gallery-main) {
+  aspect-ratio: 1;
+}
+
+.template-minimalist .gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+  filter: grayscale(20%);
+}
+
+.template-minimalist .gallery-item:hover img {
+  transform: scale(1.05);
+  filter: grayscale(0%);
+}
+
+/* ── EVENTS ── */
+.template-minimalist .event-section {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.template-minimalist .event-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+}
+
+.template-minimalist .event-card {
+  background: var(--bg);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.template-minimalist .ev-title {
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+
+.template-minimalist .ev-line {
+  width: 30px;
+  height: 1px;
+  background: var(--text-muted);
+  margin: 0 auto 1rem;
+}
+
+.template-minimalist .ev-detail {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 2;
+}
+
+/* ── QUOTE ── */
+.template-minimalist .quote-section {
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  padding: 4rem 2rem;
+}
+
+.template-minimalist .quote-text {
+  font-size: clamp(0.9rem, 3vw, 1.1rem);
+  color: var(--text-muted);
+  line-height: 2;
+  white-space: pre-line;
+  font-style: italic;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* ── CLOSING ── */
+.template-minimalist .closing-section {
+  text-align: center;
+  padding-bottom: 6rem;
+}
+
+.template-minimalist .closing-text {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+  white-space: pre-line;
+}
+
+.template-minimalist .closing-line {
+  width: 30px;
+  height: 1px;
+  background: var(--text-muted);
+  margin: 0 auto 2rem;
+}
+
+.template-minimalist .closing-from {
+  font-size: 0.6rem;
+  letter-spacing: 0.4em;
+  color: var(--text-muted);
+  margin-bottom: 0.8rem;
+}
+
+.template-minimalist .closing-name {
+  font-size: 1.3rem;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.template-minimalist .fi {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.template-minimalist .fi.vis {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 480px) {
+  .template-minimalist .event-row {
+    grid-template-columns: 1fr;
+  }
+}

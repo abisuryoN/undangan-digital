@@ -1,0 +1,346 @@
+/* ═══════════════════════════════════════════
+   ROMANTIC TEMPLATE - Warm Gold & Cream
+   ═══════════════════════════════════════════ */
+
+.template-romantic {
+  --accent: #c9a84c;
+  --accent-light: #e8d5a3;
+  --cream: #faf7f2;
+  --cream-dark: #f0e9db;
+  --brown: #3d2c1e;
+  --text: #2c2416;
+  --text-muted: #7a6a55;
+  font-family: 'Outfit', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* ── COVER ── */
+.template-romantic .cover {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.template-romantic .cover-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(26,26,26,0.3) 0%, rgba(26,26,26,0.6) 100%);
+}
+
+.template-romantic .cover-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.template-romantic .cover-badge {
+  display: inline-block;
+  border: 1px solid rgba(255,255,255,0.55);
+  padding: 0.35rem 1.2rem;
+  border-radius: 50px;
+  font-size: 0.65rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.9);
+  margin-bottom: 1.5rem;
+  animation: fadeUp 1s ease 0.3s both;
+}
+
+.template-romantic .cover-names {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.5rem, 10vw, 5rem);
+  font-weight: 300;
+  color: #fff;
+  line-height: 1;
+  text-shadow: 0 2px 30px rgba(0,0,0,0.3);
+  animation: fadeUp 1s ease 0.6s both;
+}
+
+.template-romantic .cover-names .amp {
+  display: block;
+  font-style: italic;
+  color: var(--accent-light);
+  font-size: 0.6em;
+  margin: 0.25rem 0;
+}
+
+.template-romantic .cover-date {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.8);
+  margin-top: 1rem;
+  letter-spacing: 0.12em;
+  animation: fadeUp 1s ease 0.9s both;
+}
+
+.template-romantic .cover-guest {
+  color: rgba(255,255,255,0.75);
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+  font-style: italic;
+  letter-spacing: 0.05em;
+  animation: fadeUp 1s ease 1s both;
+}
+
+.template-romantic .cover-btn {
+  margin-top: 2.5rem;
+  padding: 0.8rem 2.2rem;
+  border: 1px solid var(--accent-light);
+  background: transparent;
+  color: var(--accent-light);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s;
+  animation: fadeUp 1s ease 1.2s both;
+}
+
+.template-romantic .cover-btn:hover {
+  background: var(--accent);
+  color: var(--brown);
+  border-color: var(--accent);
+}
+
+.template-romantic .cover.exit {
+  opacity: 0;
+  transform: translateY(-40px);
+  pointer-events: none;
+}
+
+/* ── MAIN ── */
+.template-romantic .main-content {
+  opacity: 0;
+  transition: opacity 0.9s ease 0.3s;
+}
+
+.template-romantic .main-content.in {
+  opacity: 1;
+}
+
+/* ── SECTIONS ── */
+.template-romantic section {
+  padding: 4.5rem 1.5rem;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.template-romantic .gold-line {
+  width: 70px;
+  height: 1px;
+  background: var(--accent);
+  margin: 0.9rem auto;
+  opacity: 0.65;
+}
+
+.template-romantic .sec-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #5a7a52;
+  margin-bottom: 0.6rem;
+  text-align: center;
+}
+
+.template-romantic .sec-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  font-weight: 400;
+  color: var(--brown);
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+/* ── HERO ── */
+.template-romantic .hero-section {
+  text-align: center;
+  padding-top: 5rem;
+  background: var(--cream);
+}
+
+.template-romantic .hero-names {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3rem, 12vw, 5.5rem);
+  font-weight: 300;
+  color: var(--brown);
+  line-height: 1;
+}
+
+.template-romantic .hero-names .amp-h {
+  display: block;
+  font-style: italic;
+  color: var(--accent);
+  font-size: 0.65em;
+  margin: 0.2rem 0;
+}
+
+.template-romantic .hero-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 1.2rem;
+  line-height: 1.6;
+}
+
+.template-romantic .guest-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--accent);
+  margin-top: 0.5rem;
+}
+
+/* ── GALLERY ── */
+.template-romantic .gallery-section {
+  padding: 3rem 1.5rem;
+  background: var(--cream);
+}
+
+.template-romantic .gallery-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.template-romantic .gallery-item {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.template-romantic .gallery-main {
+  grid-column: span 2;
+  aspect-ratio: 16/9;
+}
+
+.template-romantic .gallery-item:not(.gallery-main) {
+  aspect-ratio: 4/3;
+}
+
+.template-romantic .gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s;
+}
+
+.template-romantic .gallery-item:hover img {
+  transform: scale(1.04);
+}
+
+/* ── EVENTS ── */
+.template-romantic .event-section {
+  text-align: center;
+}
+
+.template-romantic .event-card {
+  background: var(--cream);
+  border: 1px solid var(--accent-light);
+  border-radius: 14px;
+  padding: 1.5rem;
+  margin-bottom: 0.8rem;
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+  box-shadow: 0 4px 20px rgba(60,44,30,0.06);
+  text-align: left;
+}
+
+.template-romantic .ev-icon {
+  font-size: 1.8rem;
+  flex-shrink: 0;
+}
+
+.template-romantic .ev-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--brown);
+  margin-bottom: 0.4rem;
+}
+
+.template-romantic .ev-detail {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+/* ── QUOTE ── */
+.template-romantic .quote-section {
+  background: var(--cream-dark);
+  border-radius: 1.2rem;
+  margin: 0 1rem;
+  padding: 3rem 2rem;
+  max-width: 680px;
+  text-align: center;
+}
+
+.template-romantic .divider-ornament {
+  text-align: center;
+  color: var(--accent);
+  font-size: 1.2rem;
+  letter-spacing: 0.5rem;
+  opacity: 0.5;
+  margin: 1rem 0 2rem;
+}
+
+.template-romantic .quote-block {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(1rem, 3.5vw, 1.25rem);
+  color: var(--text-muted);
+  line-height: 1.8;
+  text-align: center;
+  white-space: pre-line;
+}
+
+/* ── CLOSING ── */
+.template-romantic .closing-section {
+  text-align: center;
+  padding-bottom: 6rem;
+}
+
+.template-romantic .closing-from {
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.template-romantic .fi {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.template-romantic .fi.vis {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 480px) {
+  .template-romantic .event-card {
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+}

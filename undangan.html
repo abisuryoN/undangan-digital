@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Wedding Invitation Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sage:#4a6741;--sage-light:#7a9e72;--sage-pale:#e8f0e5;
+  --cream:#faf7f2;--cream-dark:#f0e9db;
+  --gold:#c9a84c;--gold-light:#e8d5a3;
+  --brown:#3d2c1e;--brown-mid:#6b4c35;
+  --text:#2c2416;--text-muted:#7a6a55;
+  --white:#ffffff;--shadow:rgba(60,44,30,0.12);
+  --radius:14px;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--text);min-height:100vh}
+
+/* ── HEADER ── */
+.app-header{
+  background:var(--brown);padding:1.2rem 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 20px rgba(0,0,0,0.2);
+}
+.app-logo{
+  font-family:'Cormorant Garamond',serif;font-size:1.4rem;
+  font-weight:400;color:var(--gold-light);letter-spacing:0.05em;
+}
+.app-logo span{color:var(--white);font-style:italic}
+.btn-download-header{
+  background:var(--gold);color:var(--brown);border:none;
+  padding:0.6rem 1.4rem;border-radius:50px;font-family:'Outfit',sans-serif;
+  font-size:0.8rem;font-weight:600;letter-spacing:0.05em;cursor:pointer;
+  transition:all .2s ease;display:flex;align-items:center;gap:.4rem;
+}
+.btn-download-header:hover{background:var(--gold-light);transform:translateY(-1px)}
+
+/* ── LAYOUT ── */
+.app-layout{display:grid;grid-template-columns:420px 1fr;min-height:calc(100vh - 60px)}
+
+/* ── EDITOR PANEL ── */
+.editor-panel{
+  background:var(--white);border-right:1px solid var(--cream-dark);
+  overflow-y:auto;height:calc(100vh - 60px);position:sticky;top:60px;
+}
+.editor-scroll{padding:1.5rem;display:flex;flex-direction:column;gap:1.2rem}
+
+.panel-section{
+  background:var(--cream);border-radius:var(--radius);
+  border:1px solid var(--cream-dark);overflow:hidden;
+}
+.panel-header{
+  padding:1rem 1.2rem;background:var(--sage-pale);
+  border-bottom:1px solid #d4e3cf;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  font-weight:500;font-size:.9rem;color:var(--sage);
+  user-select:none;transition:background .2s;
+}
+.panel-header:hover{background:#daebd5}
+.panel-header .icon{font-size:1rem;margin-right:.5rem}
+.panel-header .chevron{transition:transform .3s;color:var(--sage-light)}
+.panel-section.open .chevron{transform:rotate(180deg)}
+.panel-body{padding:1.2rem;display:none;flex-direction:column;gap:.9rem}
+.panel-section.open .panel-body{display:flex}
+
+/* FORM ELEMENTS */
+label{font-size:.78rem;font-weight:500;color:var(--text-muted);margin-bottom:.2rem;display:block}
+input[type=text],input[type=date],input[type=time],textarea,select{
+  width:100%;padding:.65rem .9rem;border:1px solid #ddd;
+  border-radius:8px;font-family:'Outfit',sans-serif;font-size:.88rem;
+  background:var(--white);color:var(--text);transition:border .2s,box-shadow .2s;
+  outline:none;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--sage-light);box-shadow:0 0 0 3px rgba(122,158,114,.15);
+}
+textarea{resize:vertical;min-height:80px;line-height:1.5}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.input-group{display:flex;flex-direction:column}
+.hint{font-size:.72rem;color:var(--text-muted);margin-top:.2rem;font-style:italic}
+
+/* COLOR PICKER */
+.color-row{display:flex;align-items:center;gap:.8rem}
+input[type=color]{
+  width:40px;height:40px;border:2px solid #ddd;border-radius:8px;
+  cursor:pointer;padding:2px;background:none;
+}
+.color-label{font-size:.85rem;color:var(--text-muted)}
+
+/* PHOTO UPLOAD */
+.photo-drop-zone{
+  border:2px dashed var(--sage-light);border-radius:10px;
+  padding:1.2rem;text-align:center;cursor:pointer;
+  transition:all .2s;background:var(--sage-pale);
+}
+.photo-drop-zone:hover{border-color:var(--sage);background:#daebd5}
+.photo-drop-zone input{display:none}
+.drop-icon{font-size:1.8rem;margin-bottom:.4rem}
+.drop-text{font-size:.82rem;color:var(--sage);font-weight:500}
+.drop-sub{font-size:.72rem;color:var(--text-muted);margin-top:.2rem}
+
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.7rem}
+.photo-thumb{
+  aspect-ratio:1;border-radius:8px;overflow:hidden;
+  position:relative;border:2px solid var(--gold-light);
+}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-thumb .remove-btn{
+  position:absolute;top:3px;right:3px;width:20px;height:20px;
+  background:rgba(0,0,0,.6);border:none;border-radius:50%;
+  color:#fff;font-size:.7rem;cursor:pointer;display:flex;
+  align-items:center;justify-content:center;
+}
+.photo-thumb .main-badge{
+  position:absolute;bottom:3px;left:3px;background:var(--gold);
+  color:var(--brown);font-size:.55rem;font-weight:700;padding:.15rem .35rem;
+  border-radius:4px;letter-spacing:.05em;text-transform:uppercase;
+}
+
+/* BG PRESETS */
+.bg-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.bg-preset{
+  aspect-ratio:16/9;border-radius:8px;overflow:hidden;cursor:pointer;
+  border:2px solid transparent;transition:all .2s;position:relative;
+}
+.bg-preset:hover,.bg-preset.active{border-color:var(--gold)}
+.bg-preset img{width:100%;height:100%;object-fit:cover}
+.bg-preset .preset-label{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(transparent,rgba(0,0,0,.6));
+  color:#fff;font-size:.6rem;padding:.3rem .4rem;text-align:center;
+}
+.bg-preset.active::after{
+  content:'✓';position:absolute;top:4px;right:4px;
+  width:18px;height:18px;background:var(--gold);border-radius:50%;
+  color:var(--brown);font-size:.7rem;display:flex;align-items:center;justify-content:center;
+}
+.divider-or{
+  text-align:center;font-size:.75rem;color:var(--text-muted);
+  position:relative;margin:.5rem 0;
+}
+.divider-or::before,.divider-or::after{
+  content:'';position:absolute;top:50%;width:40%;height:1px;background:#ddd;
+}
+.divider-or::before{left:0}
+.divider-or::after{right:0}
+
+/* FONT SELECTOR */
+.font-options{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.font-option{
+  padding:.6rem;border:2px solid #ddd;border-radius:8px;
+  cursor:pointer;text-align:center;transition:all .2s;background:var(--white);
+}
+.font-option:hover,.font-option.active{border-color:var(--gold);background:var(--cream-dark)}
+.font-option .font-name{font-size:.7rem;color:var(--text-muted);margin-top:.2rem}
+
+/* THEME COLORS */
+.theme-swatches{display:flex;gap:.5rem;flex-wrap:wrap}
+.swatch{
+  width:34px;height:34px;border-radius:50%;cursor:pointer;
+  border:3px solid transparent;transition:all .2s;
+}
+.swatch.active{border-color:var(--brown);transform:scale(1.15)}
+
+/* ── PREVIEW PANEL ── */
+.preview-panel{background:#e8e4de;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem;overflow-y:auto}
+.preview-label{
+  font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--text-muted);margin-bottom:1rem;font-weight:500;
+}
+.preview-device{
+  width:375px;max-width:100%;
+  background:var(--white);border-radius:24px;
+  overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25);
+  position:relative;
+}
+
+/* PREVIEW CONTENT */
+.pv-cover{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:2rem;
+  text-align:center;position:relative;overflow:hidden;
+  background-size:cover;background-position:center;
+}
+.pv-cover-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,.5) 100%);
+}
+.pv-cover-content{position:relative;z-index:1}
+.pv-badge{
+  display:inline-block;border:1px solid rgba(255,255,255,.6);
+  padding:.3rem 1rem;font-size:.65rem;letter-spacing:.25em;
+  text-transform:uppercase;color:rgba(255,255,255,.9);margin-bottom:1.2rem;
+  border-radius:50px;
+}
+.pv-cover-names{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.8rem;font-weight:300;color:#fff;
+  line-height:1;text-shadow:0 2px 20px rgba(0,0,0,.3);
+}
+.pv-cover-names .amp{
+  display:block;font-style:italic;font-size:.6em;
+  color:var(--gold-light);margin:.3rem 0;
+}
+.pv-cover-date{
+  font-size:.8rem;color:rgba(255,255,255,.8);
+  margin-top:1rem;letter-spacing:.1em;
+}
+.pv-open-btn{
+  margin-top:2rem;padding:.7rem 2rem;
+  border:1px solid var(--gold-light);background:transparent;
+  color:var(--gold-light);font-family:'Outfit',sans-serif;
+  font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  border-radius:50px;cursor:pointer;
+}
+
+/* PREVIEW SECTIONS */
+.pv-section{padding:2.5rem 1.5rem;text-align:center}
+.pv-section-label{
+  font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--sage);margin-bottom:.8rem;
+}
+.pv-couple-names{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2rem;font-weight:300;color:var(--brown);line-height:1.1;
+}
+.pv-couple-names .amp-inner{
+  font-style:italic;color:var(--gold);display:block;
+  font-size:.75em;margin:.2rem 0;
+}
+.pv-gold-line{width:60px;height:1px;background:var(--gold);margin:.8rem auto;opacity:.6}
+.pv-ucapan{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:.95rem;color:var(--text-muted);line-height:1.7;
+  max-width:280px;margin:0 auto;
+}
+
+/* GALERI FOTO PREVIEW */
+.pv-gallery{padding:1.5rem;background:var(--cream)}
+.pv-gallery-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:.5rem;
+}
+.pv-gallery-grid .pv-photo-main{grid-column:span 2}
+.pv-photo-main,.pv-photo{
+  border-radius:10px;overflow:hidden;aspect-ratio:4/3;
+  background:#ddd;
+}
+.pv-photo-main{aspect-ratio:16/9}
+.pv-photo img,.pv-photo-main img{width:100%;height:100%;object-fit:cover}
+.pv-photo-placeholder{
+  width:100%;height:100%;display:flex;align-items:center;
+  justify-content:center;background:var(--cream-dark);
+  color:var(--text-muted);font-size:.75rem;
+}
+
+/* COUNTDOWN PREVIEW */
+.pv-countdown{
+  background:var(--brown);padding:2rem 1.5rem;text-align:center;
+}
+.pv-countdown-title{
+  font-family:'Cormorant Garamond',serif;font-size:1.1rem;
+  color:var(--gold-light);margin-bottom:1rem;font-style:italic;
+}
+.pv-cd-grid{display:flex;justify-content:center;gap:1rem}
+.pv-cd-box{text-align:center}
+.pv-cd-num{
+  font-family:'Cormorant Garamond',serif;font-size:2rem;
+  font-weight:600;color:#fff;line-height:1;
+}
+.pv-cd-lbl{font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-top:.2rem}
+.pv-cd-sep{font-size:1.5rem;color:var(--gold);align-self:center;padding-bottom:.7rem}
+
+/* EVENT CARD */
+.pv-event{padding:1.5rem}
+.pv-event-card{
+  background:var(--white);border:1px solid var(--gold-light);
+  border-radius:12px;padding:1.2rem;text-align:center;margin-bottom:.8rem;
+}
+.pv-event-icon{font-size:1.4rem;margin-bottom:.5rem}
+.pv-event-title{
+  font-family:'Cormorant Garamond',serif;font-size:1.1rem;
+  font-weight:600;color:var(--brown);
+}
+.pv-event-detail{font-size:.75rem;color:var(--text-muted);line-height:1.6;margin-top:.3rem}
+
+/* ── BUTTONS ── */
+.btn-primary{
+  background:var(--sage);color:#fff;border:none;
+  padding:.7rem 1.5rem;border-radius:8px;font-family:'Outfit',sans-serif;
+  font-size:.83rem;font-weight:500;cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;gap:.4rem;justify-content:center;
+}
+.btn-primary:hover{background:var(--sage-light);transform:translateY(-1px)}
+.btn-secondary{
+  background:transparent;color:var(--sage);border:1px solid var(--sage-light);
+  padding:.6rem 1.2rem;border-radius:8px;font-family:'Outfit',sans-serif;
+  font-size:.8rem;cursor:pointer;transition:all .2s;
+}
+.btn-secondary:hover{background:var(--sage-pale)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .app-layout{grid-template-columns:1fr}
+  .editor-panel{height:auto;position:static}
+  .preview-panel{display:none}
+}
+@media(max-width:500px){
+  .app-header{padding:1rem}
+  .app-logo{font-size:1.1rem}
+}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--brown);color:#fff;padding:.8rem 1.5rem;border-radius:50px;
+  font-size:.83rem;opacity:0;transition:all .3s;pointer-events:none;z-index:9999;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.step-indicator{
+  display:flex;align-items:center;gap:.5rem;padding:1rem 1.5rem;
+  background:var(--sage-pale);border-bottom:1px solid #d4e3cf;
+}
+.step-dot{
+  width:8px;height:8px;border-radius:50%;background:#c5d9c0;
+}
+.step-dot.active{background:var(--sage)}
+.step-text{font-size:.72rem;color:var(--sage);margin-left:.3rem}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="app-logo">✦ Wedding <span>Builder</span></div>
+  <button class="btn-download-header" onclick="downloadUndangan()">
+    ⬇️ Download Undangan
+  </button>
+</header>
+
+<div class="app-layout">
+
+  <!-- ═══════════════════════════════════════
+    EDITOR PANEL (KIRI)
+  ═══════════════════════════════════════ -->
+  <aside class="editor-panel">
+    <div class="editor-scroll">
+
+      <!-- STEP INDICATOR -->
+      <div class="step-indicator">
+        <div class="step-dot active"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <span class="step-text">Isi data → Preview → Download</span>
+      </div>
+
+      <!-- ① NAMA PENGANTIN -->
+      <div class="panel-section open" id="sec-nama">
+        <div class="panel-header" onclick="toggleSection('sec-nama')">
+          <span><span class="icon">💍</span> Nama Pengantin</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="panel-body">
+          <div class="input-row">
+            <div class="input-group">
+              <label>Nama Mempelai Pria</label>
+              <input type="text" id="nama1" placeholder="Abi" value="Abi" oninput="updatePreview()"/>
+            </div>
+            <div class="input-group">
+              <label>Nama Mempelai Wanita</label>
+              <input type="text" id="nama2" placeholder="Pasangan" value="Pasangan" oninput="updatePreview()"/>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Nama Keluarga (untuk penutup)</label>
+            <input type="text" id="namaKeluarga" placeholder="Keluarga Besar Abi & Pasangan" value="Keluarga Besar Abi & Pasangan" oninput="updatePreview()"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② TANGGAL & ACARA -->
+      <div class="panel-section open" id="sec-acara">
+        <div class="panel-header" onclick="toggleSection('sec-acara')">
+          <span><span class="icon">📅</span> Tanggal & Acara</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="panel-body">
+          <div class="input-row">
+            <div class="input-group">
+              <label>Tanggal Akad</label>
+              <input type="date" id="tglAkad" value="2026-05-20" oninput="updatePreview()"/>
+            </div>
+            <div class="input-group">
+              <label>Waktu Akad</label>
+              <input type="time" id="jamAkad" value="08:00" oninput="updatePreview()"/>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Lokasi Akad</label>
+            <input type="text" id="lokasiAkad" placeholder="Masjid Al-Ikhlas, Depok" value="Masjid Al-Ikhlas, Depok" oninput="updatePreview()"/>
+          </div>
+          <div class="input-row">
+            <div class="input-group">
+              <label>Tanggal Resepsi</label>
+              <input type="date" id="tglResepsi" value="2026-05-20" oninput="updatePreview()"/>
+            </div>
+            <div class="input-group">
+              <label>Waktu Resepsi</label>
+              <input type="time" id="jamResepsi" value="11:00" oninput="updatePreview()"/>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Lokasi Resepsi</label>
+            <input type="text" id="lokasiResepsi" placeholder="Gedung Serbaguna, Depok" value="Gedung Serbaguna, Depok" oninput="updatePreview()"/>
+          </div>
+          <div class="input-row">
+            <div class="input-group">
+              <label>Latitude Lokasi</label>
+              <input type="text" id="lat" placeholder="-6.3950" value="-6.3950" oninput="updatePreview()"/>
+            </div>
+            <div class="input-group">
+              <label>Longitude Lokasi</label>
+              <input type="text" id="lng" placeholder="106.8290" value="106.8290" oninput="updatePreview()"/>
+            </div>
+          </div>
+          <p class="hint">💡 Cari koordinat di maps.google.com → klik kanan → "What's here"</p>
+        </div>
+      </div>
+
+      <!-- ③ UCAPAN / QUOTE -->
+      <div class="panel-section" id="sec-ucapan">
+        <div class="panel-header" onclick="toggleSection('sec-ucapan')">
+          <span><span class="icon">✍️</span> Ucapan & Quote</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="panel-body">
+          <div class="input-group">
+            <label>Ayat / Quote Pembuka</label>
+            <textarea id="quoteAyat" oninput="updatePreview()">"Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri."
+— QS. Ar-Rum: 21</textarea>
+          </div>
+          <div class="input-group">
+            <label>Kata Sambutan (opsional)</label>
+            <textarea id="kataSambutan" placeholder="Dengan penuh kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam hari istimewa kami..." oninput="updatePreview()">Dengan penuh kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu dalam pernikahan kami.</textarea>
+          </div>
+          <div class="input-group">
+            <label>Pesan Penutup</label>
+            <textarea id="pesanPenutup" oninput="updatePreview()">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu. Atas kehadiran dan doa restu, kami ucapkan terima kasih.</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ④ FOTO PREWED -->
+      <div class="panel-section" id="sec-foto">
+        <div class="panel-header" onclick="toggleSection('sec-foto')">
+          <span><span class="icon">📸</span> Foto Prewedding</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="panel-body">
+          <p class="hint" style="margin-bottom:.5rem">Upload bebas. Foto pertama = tampil besar. Sisanya galeri grid.</p>
+          <div class="photo-drop-zone" onclick="document.getElementById('fotoInput').click()">
+            <input type="file" id="fotoInput" accept="image/*" multiple onchange="handleFotoUpload(event)"/>
+            <div class="drop-icon">🖼️</div>
+            <div class="drop-text">Klik untuk pilih foto</div>
+            <div class="drop-sub">JPG, PNG, WEBP — maksimal 5MB per foto</div>
+          </div>
+          <div class="photo-grid" id="photoGrid"></div>
+          <button class="btn-secondary" onclick="clearFotos()" style="margin-top:.5rem;font-size:.75rem">🗑️ Hapus semua foto</button>
+        </div>
+      </div>
+
+      <!-- ⑤ BACKGROUND -->
+      <div class="panel-section" id="sec-bg">
+        <div class="panel-header" onclick="toggleSection('sec-bg')">
+          <span><span class="icon">🌿</span> Background Cover</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="panel-body">
+          <label>Pilih preset background</label>
+          <div class="bg-presets" id="bgPresets">
+            <!-- diisi JS -->
+          </div>
+          <div class="divider-or">atau upload sendiri</div>
+          <div class="photo-drop-zone" onclick="document.getElementById('bgInput').click()">
+            <input type="file" id="bgInput" accept="image/*" onchange="handleBgUpload(event)"/>
+            <div class="drop-icon">🖼️</div>
+            <div class="drop-text">Upload background custom</div>
+            <div class="drop-sub">Rekomendasi: landscape 1920×1080</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ⑥ TEMA & FONT -->
+      <div class="panel-section" id="sec-tema">
+        <div class="panel-header" onclick="toggleSection('sec-tema')">
+          <span><span class="icon">🎨</span> Tema & Font</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="panel-body">
+          <label>Warna Aksen</label>
+          <div class="theme-swatches" id="swatches"></div>
+
+          <label style="margin-top:.8rem">Atau pilih warna custom</label>
+          <div class="color-row">
+            <input type="color" id="colorPicker" value="#c9a84c" oninput="applyCustomColor(this.value)"/>
+            <span class="color-label">Warna aksen undangan</span>
+          </div>
+
+          <label style="margin-top:.8rem">Font Nama Pengantin</label>
+          <div class="font-options" id="fontOptions"></div>
+
+          <label style="margin-top:.8rem">Warna Overlay Cover</label>
+          <div class="color-row">
+            <input type="color" id="overlayColor" value="#1a1a1a" oninput="updatePreview()"/>
+            <input type="range" id="overlayOpacity" min="0" max="80" value="50" style="flex:1" oninput="updatePreview()"/>
+            <span class="color-label" id="opacityLabel">50%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOWNLOAD BUTTON -->
+      <button class="btn-primary" onclick="downloadUndangan()" style="margin-top:.5rem">
+        ⬇️ Download Undangan HTML
+      </button>
+      <p class="hint" style="text-align:center;margin-top:.3rem">File HTML siap upload ke hosting. Bagikan link dengan ?to=NamaTamu</p>
+
+    </div><!-- /editor-scroll -->
+  </aside>
+
+  <!-- ═══════════════════════════════════════
+    PREVIEW PANEL (KANAN)
+  ═══════════════════════════════════════ -->
+  <main class="preview-panel">
+    <p class="preview-label">📱 Preview Undangan</p>
+    <div class="preview-device" id="previewDevice">
+
+      <!-- COVER PREVIEW -->
+      <div class="pv-cover" id="pvCover">
+        <div class="pv-cover-overlay" id="pvOverlay"></div>
+        <div class="pv-cover-content">
+          <div class="pv-badge">Undangan Pernikahan</div>
+          <div class="pv-cover-names" id="pvCoverNames">
+            Abi <span class="amp">&</span> Pasangan
+          </div>
+          <div class="pv-cover-date" id="pvCoverDate">Rabu, 20 Mei 2026</div>
+          <button class="pv-open-btn">✦ Buka Undangan ✦</button>
+        </div>
+      </div>
+
+      <!-- HERO SECTION -->
+      <div class="pv-section" style="background:var(--cream)">
+        <div class="pv-section-label">Together with their families</div>
+        <div class="pv-gold-line"></div>
+        <div class="pv-couple-names" id="pvHeroNames">
+          Abi <span class="amp-inner">&</span> Pasangan
+        </div>
+        <div class="pv-gold-line"></div>
+        <p class="pv-ucapan" id="pvUcapan" style="margin-top:1rem"></p>
+      </div>
+
+      <!-- GALERI FOTO -->
+      <div class="pv-gallery" id="pvGallery">
+        <p class="pv-section-label" style="text-align:center;margin-bottom:.8rem">Momen Kami</p>
+        <div class="pv-gallery-grid" id="pvGalleryGrid">
+          <div class="pv-photo-main"><div class="pv-photo-placeholder">📷 Foto Utama</div></div>
+          <div class="pv-photo"><div class="pv-photo-placeholder">📷</div></div>
+          <div class="pv-photo"><div class="pv-photo-placeholder">📷</div></div>
+        </div>
+      </div>
+
+      <!-- COUNTDOWN -->
+      <div class="pv-countdown">
+        <div class="pv-countdown-title">Save The Date</div>
+        <div class="pv-cd-grid">
+          <div class="pv-cd-box"><div class="pv-cd-num" id="pvD">00</div><div class="pv-cd-lbl">Hari</div></div>
+          <div class="pv-cd-sep">:</div>
+          <div class="pv-cd-box"><div class="pv-cd-num" id="pvH">00</div><div class="pv-cd-lbl">Jam</div></div>
+          <div class="pv-cd-sep">:</div>
+          <div class="pv-cd-box"><div class="pv-cd-num" id="pvM">00</div><div class="pv-cd-lbl">Menit</div></div>
+          <div class="pv-cd-sep">:</div>
+          <div class="pv-cd-box"><div class="pv-cd-num" id="pvS">00</div><div class="pv-cd-lbl">Detik</div></div>
+        </div>
+      </div>
+
+      <!-- INFO ACARA -->
+      <div class="pv-event">
+        <div class="pv-section-label" style="text-align:center;margin-bottom:1rem">Rangkaian Acara</div>
+        <div class="pv-event-card">
+          <div class="pv-event-icon">💒</div>
+          <div class="pv-event-title">Akad Nikah</div>
+          <div class="pv-event-detail" id="pvAkad">Rabu, 20 Mei 2026 · 08.00 WIB<br>Masjid Al-Ikhlas, Depok</div>
+        </div>
+        <div class="pv-event-card">
+          <div class="pv-event-icon">🥂</div>
+          <div class="pv-event-title">Resepsi Pernikahan</div>
+          <div class="pv-event-detail" id="pvResepsi">Rabu, 20 Mei 2026 · 11.00 WIB<br>Gedung Serbaguna, Depok</div>
+        </div>
+      </div>
+
+    </div><!-- /preview-device -->
+  </main>
+
+</div><!-- /app-layout -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════
+  STATE: menyimpan semua data editor
+════════════════════════════════════════════ */
+const state = {
+  fotos: [],        // Array base64 foto prewed
+  bgSrc: null,      // base64 atau URL background
+  bgPresetIdx: 0,   // index preset aktif
+  accentColor: '#c9a84c',
+  fontChoice: 0,
+  overlayColor: '#1a1a1a',
+  overlayOpacity: 50,
+};
+
+/* ── PRESET BACKGROUNDS ── */
+const BG_PRESETS = [
+  {
+    label:'Garden',
+    url:'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=800&q=70'
+  },
+  {
+    label:'Villa',
+    url:'https://images.unsplash.com/photo-1510076857177-7470076d4098?w=800&q=70'
+  },
+  {
+    label:'Floral',
+    url:'https://images.unsplash.com/photo-1490750967868-88df5691cc61?w=800&q=70'
+  },
+  {
+    label:'Beach',
+    url:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=70'
+  },
+  {
+    label:'Forest',
+    url:'https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=70'
+  },
+  {
+    label:'Rustic',
+    url:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=800&q=70'
+  },
+];
+
+/* ── PRESET ACCENT COLORS ── */
+const COLOR_PRESETS = [
+  {name:'Gold',    val:'#c9a84c'},
+  {name:'Sage',    val:'#5a7a52'},
+  {name:'Rose',    val:'#c47e8a'},
+  {name:'Dusty',   val:'#8a6d8a'},
+  {name:'Navy',    val:'#3a4f6a'},
+  {name:'Terrac.', val:'#c4745a'},
+];
+
+/* ── FONT PRESETS ── */
+const FONT_PRESETS = [
+  {name:'Cormorant', css:"'Cormorant Garamond', serif", sample:'Abi & Pasangan'},
+  {name:'Playfair',  css:"'Playfair Display', serif",   sample:'Abi & Pasangan'},
+  {name:'Great Vibes',css:"'Great Vibes', cursive",     sample:'Abi & Pasangan'},
+  {name:'Cinzel',    css:"'Cinzel', serif",              sample:'ABI & PASANGAN'},
+];
+
+/* ════════════════════════════════════════════
+  INIT
+════════════════════════════════════════════ */
+function init() {
+  renderBgPresets();
+  renderSwatches();
+  renderFontOptions();
+  selectBgPreset(0);
+  updatePreview();
+  startCountdownPreview();
+}
+
+/* ── RENDER PRESET BG ── */
+function renderBgPresets() {
+  const c = document.getElementById('bgPresets');
+  c.innerHTML = BG_PRESETS.map((p,i)=>`
+    <div class="bg-preset" id="bgp${i}" onclick="selectBgPreset(${i})">
+      <img src="${p.url}" alt="${p.label}" loading="lazy"/>
+      <div class="preset-label">${p.label}</div>
+    </div>
+  `).join('');
+}
+
+function selectBgPreset(i) {
+  document.querySelectorAll('.bg-preset').forEach(el=>el.classList.remove('active'));
+  document.getElementById('bgp'+i)?.classList.add('active');
+  state.bgPresetIdx = i;
+  state.bgSrc = BG_PRESETS[i].url;
+  updatePreview();
+}
+
+/* ── RENDER SWATCHES ── */
+function renderSwatches() {
+  const c = document.getElementById('swatches');
+  c.innerHTML = COLOR_PRESETS.map((col,i)=>`
+    <div class="swatch ${i===0?'active':''}" style="background:${col.val}"
+      title="${col.name}" onclick="selectColor('${col.val}',this)"></div>
+  `).join('');
+}
+
+function selectColor(val, el) {
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('colorPicker').value = val;
+  state.accentColor = val;
+  updatePreview();
+}
+
+function applyCustomColor(val) {
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+  state.accentColor = val;
+  updatePreview();
+}
+
+/* ── RENDER FONT OPTIONS ── */
+function renderFontOptions() {
+  // Load all fonts
+  const link = document.createElement('link');
+  link.rel='stylesheet';
+  link.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Great+Vibes&family=Cinzel:wght@400&display=swap';
+  document.head.appendChild(link);
+
+  const c = document.getElementById('fontOptions');
+  c.innerHTML = FONT_PRESETS.map((f,i)=>`
+    <div class="font-option ${i===0?'active':''}" onclick="selectFont(${i},this)">
+      <div style="font-family:${f.css};font-size:1.1rem">${f.sample}</div>
+      <div class="font-name">${f.name}</div>
+    </div>
+  `).join('');
+}
+
+function selectFont(i, el) {
+  document.querySelectorAll('.font-option').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  state.fontChoice = i;
+  updatePreview();
+}
+
+/* ════════════════════════════════════════════
+  PANEL ACCORDION
+════════════════════════════════════════════ */
+function toggleSection(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+/* ════════════════════════════════════════════
+  FOTO UPLOAD
+════════════════════════════════════════════ */
+function handleFotoUpload(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(file => {
+    if(file.size > 5*1024*1024){ showToast('Foto '+file.name+' terlalu besar (maks 5MB)'); return; }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      state.fotos.push(ev.target.result);
+      renderPhotoGrid();
+      updatePreview();
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value='';
+}
+
+function renderPhotoGrid() {
+  const grid = document.getElementById('photoGrid');
+  if(!state.fotos.length){ grid.innerHTML=''; return; }
+  grid.innerHTML = state.fotos.map((src,i)=>`
+    <div class="photo-thumb">
+      <img src="${src}" alt="foto ${i+1}"/>
+      ${i===0?'<span class="main-badge">Utama</span>':''}
+      <button class="remove-btn" onclick="removeFoto(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function removeFoto(i) {
+  state.fotos.splice(i,1);
+  renderPhotoGrid();
+  updatePreview();
+}
+
+function clearFotos() {
+  state.fotos=[];
+  renderPhotoGrid();
+  updatePreview();
+}
+
+/* ════════════════════════════════════════════
+  BACKGROUND UPLOAD
+════════════════════════════════════════════ */
+function handleBgUpload(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    state.bgSrc = ev.target.result;
+    // Deselect presets
+    document.querySelectorAll('.bg-preset').forEach(el=>el.classList.remove('active'));
+    updatePreview();
+  };
+  reader.readAsDataURL(file);
+  e.target.value='';
+}
+
+/* ════════════════════════════════════════════
+  UPDATE PREVIEW
+════════════════════════════════════════════ */
+function updatePreview() {
+  const n1 = val('nama1')||'Mempelai Pria';
+  const n2 = val('nama2')||'Mempelai Wanita';
+  const tglAkad = val('tglAkad');
+  const font = FONT_PRESETS[state.fontChoice].css;
+  const accent = state.accentColor;
+
+  // Cover
+  const cover = document.getElementById('pvCover');
+  cover.style.backgroundImage = state.bgSrc ? `url(${state.bgSrc})` : 'none';
+  cover.style.backgroundColor = state.bgSrc ? '' : '#2a3d2a';
+
+  // Overlay
+  const oc = hexToRgb(val('overlayColor') || state.overlayColor);
+  const opa = (document.getElementById('overlayOpacity')?.value||50)/100;
+  document.getElementById('opacityLabel').textContent = Math.round(opa*100)+'%';
+  document.getElementById('pvOverlay').style.background =
+    `linear-gradient(180deg,rgba(${oc},${opa*0.6}) 0%,rgba(${oc},${opa}) 100%)`;
+
+  // Names
+  const nameHtml = `${n1}<span class="amp">&nbsp;&</span>${n2}`;
+  document.getElementById('pvCoverNames').innerHTML = nameHtml;
+  document.getElementById('pvCoverNames').style.fontFamily = font;
+  document.getElementById('pvHeroNames').innerHTML =
+    `${n1}<span class="amp-inner">&</span>${n2}`;
+  document.getElementById('pvHeroNames').style.fontFamily = font;
+  document.getElementById('pvHeroNames').style.color = '#3d2c1e';
+
+  // Accent color
+  document.querySelectorAll('.pv-gold-line').forEach(el=>el.style.background=accent);
+  document.querySelectorAll('.amp,.amp-inner').forEach(el=>el.style.color=accent);
+  document.querySelectorAll('.pv-badge').forEach(el=>{
+    el.style.borderColor = 'rgba(255,255,255,.6)';
+  });
+
+  // Date cover
+  if(tglAkad) {
+    const d = new Date(tglAkad+'T00:00:00');
+    document.getElementById('pvCoverDate').textContent = formatTanggal(d);
+  }
+
+  // Ucapan
+  document.getElementById('pvUcapan').textContent = val('kataSambutan')||'';
+
+  // Acara
+  document.getElementById('pvAkad').innerHTML =
+    `${tglFormatShort(val('tglAkad'))} · ${timeFormat(val('jamAkad'))}<br>${val('lokasiAkad')||'—'}`;
+  document.getElementById('pvResepsi').innerHTML =
+    `${tglFormatShort(val('tglResepsi'))} · ${timeFormat(val('jamResepsi'))}<br>${val('lokasiResepsi')||'—'}`;
+
+  // Gallery
+  updateGalleryPreview();
+}
+
+function updateGalleryPreview() {
+  const grid = document.getElementById('pvGalleryGrid');
+  if(!state.fotos.length) {
+    grid.innerHTML = `
+      <div class="pv-photo-main"><div class="pv-photo-placeholder">📷 Foto Utama</div></div>
+      <div class="pv-photo"><div class="pv-photo-placeholder">📷</div></div>
+      <div class="pv-photo"><div class="pv-photo-placeholder">📷</div></div>
+    `;
+    return;
+  }
+  let html = `<div class="pv-photo-main"><img src="${state.fotos[0]}" alt=""/></div>`;
+  for(let i=1;i<state.fotos.length;i++) {
+    html += `<div class="pv-photo"><img src="${state.fotos[i]}" alt=""/></div>`;
+  }
+  grid.innerHTML = html;
+}
+
+/* ════════════════════════════════════════════
+  COUNTDOWN PREVIEW
+════════════════════════════════════════════ */
+function startCountdownPreview() {
+  setInterval(()=>{
+    const tgl = val('tglAkad');
+    const jam = val('jamAkad');
+    if(!tgl) return;
+    const target = new Date(`${tgl}T${jam||'00:00'}:00`).getTime();
+    const now = Date.now();
+    const diff = target - now;
+    if(diff<=0){['pvD','pvH','pvM','pvS'].forEach(id=>document.getElementById(id).textContent='00');return;}
+    const d=Math.floor(diff/(1000*60*60*24));
+    const h=Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+    const m=Math.floor((diff%(1000*60*60))/(1000*60));
+    const s=Math.floor((diff%(1000*60))/1000);
+    document.getElementById('pvD').textContent=pad(d);
+    document.getElementById('pvH').textContent=pad(h);
+    document.getElementById('pvM').textContent=pad(m);
+    document.getElementById('pvS').textContent=pad(s);
+  },1000);
+}
+
+/* ════════════════════════════════════════════
+  DOWNLOAD UNDANGAN
+  Menghasilkan undangan.html lengkap dengan semua data embedded
+════════════════════════════════════════════ */
+function downloadUndangan() {
+  showToast('⏳ Membuat file undangan...');
+
+  const data = {
+    nama1:       val('nama1')||'Mempelai Pria',
+    nama2:       val('nama2')||'Mempelai Wanita',
+    namaKeluarga:val('namaKeluarga')||'Keluarga Besar',
+    tglAkad:     val('tglAkad'),
+    jamAkad:     val('jamAkad'),
+    lokasiAkad:  val('lokasiAkad'),
+    tglResepsi:  val('tglResepsi'),
+    jamResepsi:  val('jamResepsi'),
+    lokasiResepsi:val('lokasiResepsi'),
+    lat:         val('lat')||'-6.3950',
+    lng:         val('lng')||'106.8290',
+    quoteAyat:   val('quoteAyat'),
+    kataSambutan:val('kataSambutan'),
+    pesanPenutup:val('pesanPenutup'),
+    bgSrc:       state.bgSrc||BG_PRESETS[0].url,
+    fotos:       state.fotos,
+    accentColor: state.accentColor,
+    fontCss:     FONT_PRESETS[state.fontChoice].css,
+    fontName:    FONT_PRESETS[state.fontChoice].name,
+    overlayColor:val('overlayColor')||'#1a1a1a',
+    overlayOpacity: (document.getElementById('overlayOpacity')?.value||50)/100,
+  };
+
+  const html = buildUndanganHTML(data);
+  const blob = new Blob([html],{type:'text/html;charset=utf-8'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = 'undangan-pernikahan.html';
+  a.click();
+  URL.revokeObjectURL(url);
+
+  setTimeout(()=>showToast('✅ Undangan berhasil didownload!'),500);
+}
+
+/* ════════════════════════════════════════════
+  BUILD UNDANGAN HTML
+  Fungsi utama yang menghasilkan file undangan.html
+════════════════════════════════════════════ */
+function buildUndanganHTML(d) {
+  const tglAkadFmt   = d.tglAkad   ? formatTanggalFull(new Date(d.tglAkad+'T00:00:00'))   : '—';
+  const tglResepsiFmt= d.tglResepsi ? formatTanggalFull(new Date(d.tglResepsi+'T00:00:00')) : '—';
+  const targetDate   = d.tglAkad   ? `${d.tglAkad}T${d.jamAkad||'00:00'}:00` : '';
+
+  // Embed font link sesuai pilihan
+  const fontLinks = {
+    "'Cormorant Garamond', serif": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap",
+    "'Playfair Display', serif":   "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap",
+    "'Great Vibes', cursive":      "https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap",
+    "'Cinzel', serif":             "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&display=swap",
+  };
+
+  // Galeri foto HTML
+  const galeriHTML = d.fotos.length
+    ? d.fotos.map((src,i)=>`
+        <div class="gallery-item ${i===0?'gallery-main':''}">
+          <img src="${src}" alt="Foto ${i+1}" loading="${i===0?'eager':'lazy'}"/>
+        </div>`).join('')
+    : `<div class="gallery-item gallery-main">
+         <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=80" alt="Foto Pengantin"/>
+       </div>`;
+
+  const ac = d.accentColor;
+  const oc = hexToRgb(d.overlayColor);
+  const opa = d.overlayOpacity;
+
+return `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Undangan Pernikahan ${d.nama1} & ${d.nama2}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="${fontLinks[d.fontCss]||fontLinks["'Cormorant Garamond', serif"]}" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --accent:${ac};
+  --accent-light:${lightenHex(ac,30)};
+  --accent-dark:${darkenHex(ac,20)};
+  --cream:#faf7f2;--cream-dark:#f0e9db;
+  --brown:#3d2c1e;--text:#2c2416;--text-muted:#7a6a55;
+  --white:#ffffff;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden}
+
+/* COVER */
+#cover{
+  position:fixed;inset:0;z-index:999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:2rem;
+  background:url('${d.bgSrc}') center/cover no-repeat;
+  transition:opacity .9s ease,transform .9s ease;
+}
+#cover::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(${oc},${opa*0.6}) 0%,rgba(${oc},${opa}) 100%);
+}
+.cover-inner{position:relative;z-index:1}
+.cover-badge{
+  display:inline-block;border:1px solid rgba(255,255,255,.55);
+  padding:.35rem 1.2rem;border-radius:50px;font-size:.65rem;
+  letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.9);
+  margin-bottom:1.5rem;animation:fadeUp 1s ease .3s both;
+}
+.cover-names{
+  font-family:${d.fontCss};
+  font-size:clamp(2.5rem,10vw,5rem);font-weight:300;
+  color:#fff;line-height:1;text-shadow:0 2px 30px rgba(0,0,0,.3);
+  animation:fadeUp 1s ease .6s both;
+}
+.cover-names .amp{
+  display:block;font-style:italic;
+  color:var(--accent-light);font-size:.6em;margin:.25rem 0;
+}
+.cover-date{
+  font-size:.85rem;color:rgba(255,255,255,.8);
+  margin-top:1rem;letter-spacing:.12em;
+  animation:fadeUp 1s ease .9s both;
+}
+.cover-btn{
+  margin-top:2.5rem;padding:.8rem 2.2rem;
+  border:1px solid var(--accent-light);background:transparent;
+  color:var(--accent-light);font-family:'Outfit',sans-serif;
+  font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;
+  border-radius:50px;cursor:pointer;
+  transition:all .3s;animation:fadeUp 1s ease 1.2s both;
+}
+.cover-btn:hover{background:var(--accent);color:var(--brown);border-color:var(--accent)}
+#cover.exit{opacity:0;transform:translateY(-40px);pointer-events:none}
+
+/* MAIN */
+#main{opacity:0;transition:opacity .9s ease .3s}
+#main.in{opacity:1}
+
+/* SECTIONS */
+section{padding:4.5rem 1.5rem;max-width:680px;margin:0 auto}
+.gold-line{width:70px;height:1px;background:var(--accent);margin:.9rem auto;opacity:.65}
+.sec-label{
+  font-size:.62rem;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--accent-dark);margin-bottom:.6rem;text-align:center;
+}
+.sec-title{
+  font-family:${d.fontCss};
+  font-size:clamp(1.8rem,5vw,2.4rem);font-weight:400;
+  color:var(--brown);text-align:center;
+}
+
+/* HERO */
+#hero{text-align:center;padding-top:5rem}
+.hero-names{
+  font-family:${d.fontCss};
+  font-size:clamp(3rem,12vw,5.5rem);font-weight:300;
+  color:var(--brown);line-height:1;
+}
+.hero-names .amp-h{
+  display:block;font-style:italic;
+  color:var(--accent);font-size:.65em;margin:.2rem 0;
+}
+.hero-sub{
+  font-family:${d.fontCss};font-style:italic;
+  font-size:1rem;color:var(--text-muted);margin-top:1.2rem;line-height:1.6;
+}
+.guest-name{
+  font-family:${d.fontCss};font-style:italic;
+  font-size:1.1rem;color:var(--accent-dark);margin-top:.5rem;
+}
+
+/* GALLERY */
+#gallery{padding:3rem 1.5rem}
+.gallery-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:.6rem;
+}
+.gallery-item{border-radius:12px;overflow:hidden;background:#ddd}
+.gallery-main{grid-column:span 2;aspect-ratio:16/9}
+.gallery-item:not(.gallery-main){aspect-ratio:4/3}
+.gallery-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.gallery-item:hover img{transform:scale(1.04)}
+
+/* COUNTDOWN */
+#countdown{
+  background:var(--brown);padding:3.5rem 1.5rem;text-align:center;
+}
+.cd-save{
+  font-family:${d.fontCss};font-style:italic;
+  font-size:1.2rem;color:var(--accent-light);margin-bottom:1.5rem;
+}
+.cd-grid{display:flex;justify-content:center;gap:1.2rem;flex-wrap:wrap}
+.cd-box{text-align:center;min-width:60px}
+.cd-num{
+  font-family:${d.fontCss};font-size:clamp(2.5rem,8vw,3.5rem);
+  font-weight:600;color:#fff;line-height:1;
+}
+.cd-lbl{font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-top:.3rem}
+.cd-sep{font-size:2rem;color:var(--accent);align-self:center;padding-bottom:1rem}
+.cd-date{
+  color:rgba(255,255,255,.65);font-size:.82rem;
+  letter-spacing:.1em;margin-top:1.5rem;
+}
+
+/* EVENTS */
+.event-card{
+  background:var(--white);border:1px solid var(--accent-light);
+  border-radius:14px;padding:1.5rem;margin-bottom:.8rem;
+  display:flex;gap:1.2rem;align-items:flex-start;
+  box-shadow:0 4px 20px rgba(60,44,30,.06);
+}
+.ev-icon{font-size:1.8rem;flex-shrink:0}
+.ev-title{
+  font-family:${d.fontCss};font-size:1.2rem;
+  font-weight:600;color:var(--brown);margin-bottom:.4rem;
+}
+.ev-detail{font-size:.83rem;color:var(--text-muted);line-height:1.7}
+
+/* MAP */
+#map-section{padding-bottom:3rem}
+#leaflet-map{height:280px;border-radius:14px;overflow:hidden;border:1px solid var(--accent-light);margin-bottom:1rem}
+.btn-row{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center}
+.btn-map{
+  padding:.75rem 1.5rem;border-radius:8px;font-family:'Outfit',sans-serif;
+  font-size:.78rem;font-weight:500;letter-spacing:.12em;
+  text-transform:uppercase;cursor:pointer;border:none;
+  text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;
+  transition:all .2s;
+}
+.btn-map.primary{background:var(--accent);color:var(--brown)}
+.btn-map.outline{background:transparent;border:1px solid var(--accent);color:var(--accent-dark)}
+.btn-map:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.1)}
+
+/* QUOTES */
+.quote-block{
+  font-family:${d.fontCss};font-style:italic;
+  font-size:clamp(1rem,3.5vw,1.25rem);color:var(--text-muted);
+  line-height:1.8;text-align:center;white-space:pre-line;
+}
+
+/* CLOSING */
+#closing{text-align:center;padding-bottom:6rem}
+.closing-from{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.5rem}
+
+/* MUSIC */
+#music-btn{
+  position:fixed;bottom:1.5rem;right:1.5rem;z-index:500;
+  width:50px;height:50px;border-radius:50%;
+  background:var(--accent);color:var(--brown);border:none;cursor:pointer;
+  font-size:1.3rem;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 18px rgba(0,0,0,.2);transition:transform .2s;
+}
+#music-btn:hover{transform:scale(1.1)}
+
+/* SCROLL DIVIDER */
+.divider{text-align:center;color:var(--accent);font-size:1.2rem;letter-spacing:.5rem;opacity:.5;margin:1rem 0 2rem}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.fi{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.fi.vis{opacity:1;transform:translateY(0)}
+
+@media(max-width:480px){
+  .event-card{flex-direction:column;gap:.7rem}
+  .cd-grid{gap:.8rem}
+}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div id="cover">
+  <div class="cover-inner">
+    <div class="cover-badge">Undangan Pernikahan</div>
+    <div class="cover-names" id="coverNames">
+      ${d.nama1}<span class="amp">&</span>${d.nama2}
+    </div>
+    <div class="cover-date">${tglAkadFmt}</div>
+    <div id="cover-guest" style="color:rgba(255,255,255,.75);font-size:.9rem;margin-top:.5rem;font-style:italic;letter-spacing:.05em"></div>
+    <button class="cover-btn" onclick="bukaUndangan()">✦ Buka Undangan ✦</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="main">
+
+  <!-- HERO -->
+  <section id="hero">
+    <p class="sec-label fi">The Wedding Of</p>
+    <div class="gold-line fi"></div>
+    <div class="hero-names fi">
+      ${d.nama1}<span class="amp-h">&</span>${d.nama2}
+    </div>
+    <div class="gold-line fi"></div>
+    <p class="guest-name fi" id="guestNameMain"></p>
+    <p class="hero-sub fi">${d.kataSambutan||''}</p>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <p class="sec-label fi">Momen Kami</p>
+    <h2 class="sec-title fi" style="margin-bottom:1.2rem">Foto Prewedding</h2>
+    <div class="gallery-grid fi">
+      ${galeriHTML}
+    </div>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <div id="countdown" class="fi">
+    <div class="cd-save">Save The Date</div>
+    <div class="cd-grid">
+      <div class="cd-box"><div class="cd-num" id="cdD">00</div><div class="cd-lbl">Hari</div></div>
+      <span class="cd-sep">:</span>
+      <div class="cd-box"><div class="cd-num" id="cdH">00</div><div class="cd-lbl">Jam</div></div>
+      <span class="cd-sep">:</span>
+      <div class="cd-box"><div class="cd-num" id="cdM">00</div><div class="cd-lbl">Menit</div></div>
+      <span class="cd-sep">:</span>
+      <div class="cd-box"><div class="cd-num" id="cdS">00</div><div class="cd-lbl">Detik</div></div>
+    </div>
+    <div class="cd-date">${tglAkadFmt} · ${timeFormat(d.jamAkad)} WIB</div>
+  </div>
+
+  <!-- ACARA -->
+  <section>
+    <p class="sec-label fi">Rangkaian Acara</p>
+    <h2 class="sec-title fi" style="margin-bottom:1.5rem">Hari Istimewa Kami</h2>
+    <div class="event-card fi">
+      <span class="ev-icon">💒</span>
+      <div>
+        <div class="ev-title">Akad Nikah</div>
+        <div class="ev-detail">
+          ${tglAkadFmt}<br>
+          Pukul ${timeFormat(d.jamAkad)} WIB<br>
+          ${d.lokasiAkad||'—'}
+        </div>
+      </div>
+    </div>
+    <div class="event-card fi">
+      <span class="ev-icon">🥂</span>
+      <div>
+        <div class="ev-title">Resepsi Pernikahan</div>
+        <div class="ev-detail">
+          ${tglResepsiFmt}<br>
+          Pukul ${timeFormat(d.jamResepsi)} WIB<br>
+          ${d.lokasiResepsi||'—'}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTE AYAT -->
+  <section style="background:var(--cream-dark);border-radius:1.2rem;margin:0 1rem;padding:3rem 2rem;max-width:680px">
+    <div class="divider">✦ ✦ ✦</div>
+    <p class="quote-block fi">${d.quoteAyat||''}</p>
+  </section>
+
+  <!-- MAP & RUTE -->
+  <section id="map-section">
+    <p class="sec-label fi">Lokasi Acara</p>
+    <h2 class="sec-title fi" style="margin-bottom:1.2rem">Temukan Kami</h2>
+    <div id="leaflet-map" class="fi"></div>
+    <div class="btn-row fi">
+      <button class="btn-map primary" onclick="lihatRute()">📍 Lihat Rute</button>
+      <a class="btn-map outline"
+        href="https://maps.google.com/?q=${d.lat},${d.lng}"
+        target="_blank" rel="noopener">🗺️ Buka di Maps</a>
+    </div>
+  </section>
+
+  <!-- PENUTUP -->
+  <section id="closing">
+    <div class="divider">✦ ✦ ✦</div>
+    <p class="quote-block fi" style="font-size:.95rem;margin-bottom:2rem">${d.pesanPenutup||''}</p>
+    <div class="gold-line"></div>
+    <p class="closing-from fi">Kami yang berbahagia</p>
+    <div class="sec-title fi" style="margin-top:.4rem">${d.namaKeluarga}</div>
+  </section>
+
+</div><!-- #main -->
+
+<button id="music-btn" title="Play/Pause" onclick="toggleMusik()">🎵</button>
+
+<audio id="bgMusik" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" type="audio/mpeg"/>
+</audio>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>
+<script>
+// ── NAMA TAMU ──
+const params = new URLSearchParams(location.search);
+const tamu = params.get('to') ? decodeURIComponent(params.get('to')) : '';
+if(tamu){
+  document.getElementById('cover-guest').textContent = 'Kepada Yth. '+tamu;
+  document.getElementById('guestNameMain').textContent = 'Kepada Yth. '+tamu;
+}
+
+// ── BUKA UNDANGAN ──
+function bukaUndangan(){
+  document.getElementById('cover').classList.add('exit');
+  const main=document.getElementById('main');
+  main.classList.add('in');
+  setTimeout(()=>{initMap();initFadeIn();},600);
+  const m=document.getElementById('bgMusik');
+  m.volume=0.35;m.play().catch(()=>{});
+}
+
+// ── COUNTDOWN ──
+const targetDate=new Date('${targetDate}').getTime();
+function tick(){
+  const diff=targetDate-Date.now();
+  if(diff<=0){['cdD','cdH','cdM','cdS'].forEach(id=>document.getElementById(id).textContent='00');return;}
+  const d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),
+        m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
+  document.getElementById('cdD').textContent=pad(d);
+  document.getElementById('cdH').textContent=pad(h);
+  document.getElementById('cdM').textContent=pad(m);
+  document.getElementById('cdS').textContent=pad(s);
+}
+function pad(n){return String(n).padStart(2,'0')}
+tick();setInterval(tick,1000);
+
+// ── MAP ──
+function initMap(){
+  if(window._mi)return;window._mi=true;
+  const map=L.map('leaflet-map').setView([${d.lat},${d.lng}],15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    attribution:'© OpenStreetMap',maxZoom:19
+  }).addTo(map);
+  L.marker([${d.lat},${d.lng}]).addTo(map)
+    .bindPopup('<b>Lokasi Acara</b><br>${d.lokasiResepsi||d.lokasiAkad||""}').openPopup();
+}
+
+// ── RUTE ──
+function lihatRute(){
+  if(!navigator.geolocation){window.open('https://maps.google.com/?q=${d.lat},${d.lng}','_blank');return;}
+  navigator.geolocation.getCurrentPosition(
+    p=>window.open('https://www.google.com/maps/dir/'+p.coords.latitude+','+p.coords.longitude+'/${d.lat},${d.lng}','_blank'),
+    ()=>window.open('https://www.google.com/maps/dir//${d.lat},${d.lng}','_blank')
+  );
+}
+
+// ── MUSIK ──
+function toggleMusik(){
+  const m=document.getElementById('bgMusik'),b=document.getElementById('music-btn');
+  m.paused?(m.play(),b.textContent='🔊'):(m.pause(),b.textContent='🎵');
+}
+
+// ── FADE IN ──
+function initFadeIn(){
+  const els=document.querySelectorAll('.fi');
+  const obs=new IntersectionObserver(en=>{
+    en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target);}});
+  },{threshold:.12});
+  els.forEach(el=>{
+    const r=el.getBoundingClientRect();
+    r.top<window.innerHeight?el.classList.add('vis'):obs.observe(el);
+  });
+}
+<\/script>
+</body>
+</html>`;
+}
+
+/* ════════════════════════════════════════════
+  UTILITIES
+════════════════════════════════════════════ */
+function val(id){return document.getElementById(id)?.value||''}
+function pad(n){return String(n).padStart(2,'0')}
+
+function formatTanggal(d){
+  const hari=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const bln =['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  return `${hari[d.getDay()]}, ${d.getDate()} ${bln[d.getMonth()]} ${d.getFullYear()}`;
+}
+function formatTanggalFull(d){return formatTanggal(d)}
+function tglFormatShort(str){
+  if(!str)return'—';
+  const d=new Date(str+'T00:00:00');
+  const bln=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  return `${d.getDate()} ${bln[d.getMonth()]} ${d.getFullYear()}`;
+}
+function timeFormat(t){
+  if(!t)return'00.00';
+  return t.replace(':','.');
+}
+
+function hexToRgb(hex){
+  hex=hex||'#1a1a1a';
+  const r=parseInt(hex.slice(1,3),16);
+  const g=parseInt(hex.slice(3,5),16);
+  const b=parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+function lightenHex(hex,pct){
+  let r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  r=Math.min(255,r+Math.round(pct*2.55));g=Math.min(255,g+Math.round(pct*2.55));b=Math.min(255,b+Math.round(pct*2.55));
+  return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+function darkenHex(hex,pct){
+  let r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  r=Math.max(0,r-Math.round(pct*2.55));g=Math.max(0,g-Math.round(pct*2.55));b=Math.max(0,b-Math.round(pct*2.55));
+  return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ── START ── */
+init();
+</script>
+</body>
+</html>
